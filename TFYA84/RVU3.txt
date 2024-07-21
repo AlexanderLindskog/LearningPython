@@ -1,0 +1,74 @@
+import math
+import matplotlib.pyplot as plt
+
+
+DATA = {
+    "Al2O3": (1.7680, 0.00557),
+    "Borsilikat": (1.4740, 0.00379),
+    "Pyrex": (1.4740, 0.00379),
+    "Borsilikatglas": (1.5035, 0.00434),
+    "Flintglas1": (1.5542, 0.00710),
+    "Flintglas2": (1.5961, 0.00880),
+    "Flintglas3": (1.6221, 0.00970),
+    "Flintglas4": (1.8332, 0.01972),
+    "Kronglas1": (1.5646, 0.00649),
+    "Kronglas2": (1.5593, 0.00572),
+    "Kronglas3": (1.5969, 0.00572),
+    "Kronglas4": (1.5043, 0.00455),
+    "Kvartsglas": (1.4580, 0.00354),
+}
+
+RETURN_STR = "Glas: {}\nA: {}\nB: {}\nn_g: {}\nD_n: {}"
+
+
+def find_best_n(lambda_, beta, gamma):
+    """Hitta bäst passande glas ur DATA.
+
+    :param lambda_: våglängd i nm
+    :param beta: vinkel i grader
+    :param gamma: vinkel i grader
+    :return: material ur DATA
+    """
+    lambda_ *= 10 ** -3
+    beta = math.radians(beta)
+    gamma = math.radians(gamma)
+
+    n = math.cos(beta - gamma) / math.cos(beta)
+    n_diff = 420
+    material = None
+
+    for glas, (A, B) in DATA.items():
+        if abs(n - (A + B / lambda_ ** 2)) < n_diff:
+            n_diff = abs(n - (A + B / lambda_ ** 2))
+            material = glas
+
+    return material
+
+
+def main(lambda_b, beta, gamma_b):
+    """
+
+    :param lambda_b: våglängd i nm
+    :param beta: vinkel i grader
+    :param gamma_b: vinkel i grader
+    :return: None
+    """
+    glas = find_best_n(lambda_b, beta, gamma_b)
+
+    A = DATA[glas][0]
+    B = DATA[glas][1]
+    n_g = A + B / 0.550 ** 2
+    D_n = -2 * B / 0.550 ** 2
+
+    print(RETURN_STR.format(glas, A, B, n_g, D_n))
+    material_plot(glas)
+
+
+def material_plot(glas):
+    plt.plot(list(range(400, 801, 20)),
+             [DATA[glas][0] + DATA[glas][1] / (i * 10**-3) ** 2 for i in range(400, 801, 20)])
+    plt.show()
+
+
+if __name__ == '__main__':
+    main(500, 45, 30)
